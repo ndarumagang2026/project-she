@@ -15,6 +15,27 @@ class MsdsDocument extends Model
     /** @use HasFactory<MsdsDocumentFactory> */
     use HasFactory, SoftDeletes;
 
+    public const SIGNAL_BAHAYA = 'BAHAYA';
+
+    public const SIGNAL_PERINGATAN = 'PERINGATAN';
+
+    /**
+     * GHS hazard pictograms catalog per Permenperin No. 23/M-IND/PER/4/2013.
+     *
+     * @var array<string, string>
+     */
+    public const GHS_PICTOGRAMS = [
+        'GHS01' => 'Mudah Meledak',
+        'GHS02' => 'Mudah Terbakar',
+        'GHS03' => 'Pengoksidasi',
+        'GHS04' => 'Gas Bertekanan',
+        'GHS05' => 'Korosif',
+        'GHS06' => 'Beracun / Toksik Akut',
+        'GHS07' => 'Iritan / Tanda Seru',
+        'GHS08' => 'Bahaya Kesehatan Serius',
+        'GHS09' => 'Berbahaya bagi Lingkungan',
+    ];
+
     /**
      * @var list<string>
      */

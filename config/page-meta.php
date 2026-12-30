@@ -17,9 +17,17 @@ return [
         'title' => 'Stok & Inventaris B3 | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
         'description' => 'Logbook neraca limbah B3 masuk dan keluar, segregasi zona penyimpanan, serta pemantauan batas simpan maksimal.',
     ],
+    '/inventories/create' => [
+        'title' => 'Catat Limbah Masuk | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Formulir penerimaan batch limbah B3 baru beserta perhitungan otomatis batas maksimal masa simpan.',
+    ],
     '/msds' => [
         'title' => 'Informasi MSDS (LDKB) | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
         'description' => 'Lembar Data Keselamatan Bahan (MSDS/LDKB), piktogram GHS, tindakan P3K, dan APD wajib PT Sanoh Indonesia.',
+    ],
+    '/msds/create' => [
+        'title' => 'Tambah Dokumen MSDS | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Formulir penambahan master data Lembar Data Keselamatan Bahan (MSDS/LDKB) standar GHS.',
     ],
     '/spills' => [
         'title' => 'Pelaporan Tumpahan B3 | TPS Limbah B3 & K3 — PT Sanoh Indonesia',

@@ -13,6 +13,20 @@ class WasteCategory extends Model
     use HasFactory;
 
     /**
+     * Standard B3 hazard characteristics per PP No. 22/2021.
+     *
+     * @var list<string>
+     */
+    public const HAZARD_CHARACTERISTICS = [
+        'Korosif',
+        'Mudah Terbakar',
+        'Beracun',
+        'Reaktif',
+        'Infeksius',
+        'Berbahaya Lingkungan',
+    ];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [
