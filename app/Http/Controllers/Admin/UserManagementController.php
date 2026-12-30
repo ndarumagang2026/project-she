@@ -25,6 +25,11 @@ class UserManagementController extends Controller
         $search = trim($request->string('search')->toString());
         $role = $request->string('role')->toString();
         $status = $request->string('status')->toString();
+        $perPage = in_array($request->integer('per_page'), [10, 25, 50], true) ? $request->integer('per_page') : 10;
+        $sort = $request->string('sort')->toString();
+        $direction = $request->string('direction')->toString() === 'desc' ? 'desc' : 'asc';
+        $allowedSorts = ['name', 'employee_id', 'role', 'is_active', 'created_at'];
+        $activeSort = in_array($sort, $allowedSorts, true) ? $sort : '';
 
         $allowedRoles = [User::ROLE_SUPER_ADMIN, User::ROLE_SHE, User::ROLE_GUDANG];
         $activeRoleFilter = in_array($role, $allowedRoles, true) ? $role : '';
@@ -43,8 +48,12 @@ class UserManagementController extends Controller
             ->when($activeRoleFilter !== '', fn (Builder $query): Builder => $query->where('role', $activeRoleFilter))
             ->when($activeStatusFilter === 'active', fn (Builder $query): Builder => $query->where('is_active', true))
             ->when($activeStatusFilter === 'inactive', fn (Builder $query): Builder => $query->where('is_active', false))
-            ->orderByDesc('id')
-            ->paginate(10)
+            ->when(
+                $activeSort !== '',
+                fn (Builder $query): Builder => $query->orderBy($activeSort, $direction)->orderByDesc('id'),
+                fn (Builder $query): Builder => $query->orderByDesc('id'),
+            )
+            ->paginate($perPage)
             ->withQueryString();
 
         $summary = [
@@ -62,6 +71,9 @@ class UserManagementController extends Controller
                 'search' => $search,
                 'role' => $activeRoleFilter,
                 'status' => $activeStatusFilter,
+                'per_page' => $perPage,
+                'sort' => $activeSort,
+                'direction' => $direction,
             ],
             'roles' => $this->roleOptions(),
         ]);

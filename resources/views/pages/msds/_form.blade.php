@@ -138,18 +138,19 @@
                 <label for="waste_category_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                     {{ __('tps.msds.field.wasteCategory') }}
                 </label>
-                <select
-                    id="waste_category_id"
-                    name="waste_category_id"
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-                    <option value="">— {{ __('tps.common.optional') }} —</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected($selectedCategoryId === (string) $category->id)>
-                            {{ $category->waste_code }} — {{ $category->name }}
-                        </option>
-                    @endforeach
-                </select>
+                <x-ui.select name="waste_category_id" :default-value="$selectedCategoryId">
+                    <x-ui.select.trigger id="waste_category_id">
+                        <x-ui.select.value placeholder="— {{ __('tps.common.optional') }} —" />
+                    </x-ui.select.trigger>
+                    <x-ui.select.content>
+                        <x-ui.select.item value="">— {{ __('tps.common.optional') }} —</x-ui.select.item>
+                        @foreach ($categories as $category)
+                            <x-ui.select.item value="{{ $category->id }}">
+                                {{ $category->waste_code }} — {{ $category->name }}
+                            </x-ui.select.item>
+                        @endforeach
+                    </x-ui.select.content>
+                </x-ui.select>
                 @error('waste_category_id')
                     <p class="mt-1.5 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
                 @enderror
@@ -159,19 +160,19 @@
                 <label for="signal_word" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                     {{ __('tps.msds.field.signalWord') }}<span class="text-error-500">*</span>
                 </label>
-                <select
-                    id="signal_word"
-                    name="signal_word"
-                    required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-                    <option value="{{ \App\Models\MsdsDocument::SIGNAL_BAHAYA }}" @selected($selectedSignal === \App\Models\MsdsDocument::SIGNAL_BAHAYA)>
-                        BAHAYA (DANGER)
-                    </option>
-                    <option value="{{ \App\Models\MsdsDocument::SIGNAL_PERINGATAN }}" @selected($selectedSignal === \App\Models\MsdsDocument::SIGNAL_PERINGATAN)>
-                        PERINGATAN (WARNING)
-                    </option>
-                </select>
+                <x-ui.select name="signal_word" :default-value="$selectedSignal">
+                    <x-ui.select.trigger id="signal_word">
+                        <x-ui.select.value placeholder="{{ __('tps.msds.field.signalWord') }}" />
+                    </x-ui.select.trigger>
+                    <x-ui.select.content>
+                        <x-ui.select.item value="{{ \App\Models\MsdsDocument::SIGNAL_BAHAYA }}">
+                            BAHAYA (DANGER)
+                        </x-ui.select.item>
+                        <x-ui.select.item value="{{ \App\Models\MsdsDocument::SIGNAL_PERINGATAN }}">
+                            PERINGATAN (WARNING)
+                        </x-ui.select.item>
+                    </x-ui.select.content>
+                </x-ui.select>
                 @error('signal_word')
                     <p class="mt-1.5 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
                 @enderror

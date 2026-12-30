@@ -6,7 +6,7 @@
         $reopenSopModal = $errors->any() && old('_modal') === 'sop';
     @endphp
 
-    <x-common.page-breadcrumb pageTitle="tps.emergency.title" />
+    <x-common.page-breadcrumb pageTitle="tps.emergency.title" :show-title="false" />
 
     <div
         class="space-y-6"
@@ -145,12 +145,20 @@
             x-show="toastMessage !== ''"
             x-transition
             x-cloak
-            class="fixed end-5 bottom-5 z-99999 flex items-center gap-2.5 rounded-xl border border-brand-200 bg-brand-700 px-4 py-3 text-xs font-semibold text-white shadow-theme-lg"
+            class="fixed end-5 bottom-5 z-99999 flex items-center gap-2.5 rounded-xl border border-brand-200 bg-brand-700 py-3 ps-4 pe-3 text-xs font-semibold text-white shadow-theme-lg"
             role="status"
             aria-live="polite"
         >
             <x-svg.check-circle class="size-4 shrink-0" />
             <span x-text="toastMessage"></span>
+            <button
+                type="button"
+                @click="toastMessage = ''"
+                aria-label="{{ __('tps.common.close') }}"
+                class="ms-1 inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-white/80 transition hover:bg-white/15 hover:text-white"
+            >
+                <x-svg.x class="size-3.5" />
+            </button>
         </div>
 
         <!-- Page Header -->
@@ -175,9 +183,10 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert variant="success" dismissible>
+                <x-svg.check-circle class="size-4" />
+                <span>{{ session('status') }}</span>
+            </x-ui.alert>
         @endif
 
         <!-- Section 1: Priority 24/7 Emergency Contacts -->

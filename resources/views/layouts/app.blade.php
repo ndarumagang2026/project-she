@@ -64,9 +64,8 @@
             });
 
             Alpine.store('sidebar', {
-                isExpanded: false,
+                isExpanded: true,
                 isMobileOpen: false,
-                isHovered: false,
 
                 init() {
                     const savedState = localStorage.getItem('sidebarExpanded');
@@ -84,9 +83,8 @@
 
                 handleResize() {
                     if (window.innerWidth < 1280) {
-                        if (this.isMobileOpen) {
-                             this.isMobileOpen = false;
-                        }
+                        this.isMobileOpen = false;
+                        this.isExpanded = false;
                     } else {
                         this.isMobileOpen = false;
                         const savedState = localStorage.getItem('sidebarExpanded');
@@ -97,7 +95,7 @@
                 toggleExpanded() {
                     this.isExpanded = !this.isExpanded;
                     this.isMobileOpen = false;
-                    
+
                     if (window.innerWidth >= 1280) {
                         localStorage.setItem('sidebarExpanded', this.isExpanded);
                     }
@@ -109,12 +107,6 @@
 
                 setMobileOpen(val) {
                     this.isMobileOpen = val;
-                },
-
-                setHovered(val) {
-                    if (window.innerWidth >= 1280 && !this.isExpanded) {
-                        this.isHovered = val;
-                    }
                 }
             });
         });
@@ -140,7 +132,7 @@
 
 
 
-    <div class="min-h-screen xl:flex sidebar-expanded" x-data :class="{ 'sidebar-expanded': $store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen }">
+    <div class="min-h-screen xl:flex sidebar-expanded" x-data :class="{ 'sidebar-expanded': $store.sidebar.isExpanded || $store.sidebar.isMobileOpen }">
         @include('layouts.backdrop')
         @include('layouts.sidebar')
 

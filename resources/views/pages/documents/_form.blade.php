@@ -19,19 +19,19 @@
             <label for="doc_group" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                 {{ __('tps.documents.form.docGroup') }}<span class="text-error-500">*</span>
             </label>
-            <select
-                id="doc_group"
-                name="doc_group"
-                required
-                class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-            >
-                <option value="{{ \App\Models\ComplianceDocument::GROUP_PERIZINAN }}" @selected($selectedGroup === \App\Models\ComplianceDocument::GROUP_PERIZINAN)>
-                    {{ __('tps.documents.tabPerizinan') }}
-                </option>
-                <option value="{{ \App\Models\ComplianceDocument::GROUP_ISO }}" @selected($selectedGroup === \App\Models\ComplianceDocument::GROUP_ISO)>
-                    {{ __('tps.documents.tabIso') }}
-                </option>
-            </select>
+            <x-ui.select name="doc_group" :default-value="$selectedGroup">
+                <x-ui.select.trigger id="doc_group">
+                    <x-ui.select.value placeholder="{{ __('tps.documents.form.docGroup') }}" />
+                </x-ui.select.trigger>
+                <x-ui.select.content>
+                    <x-ui.select.item value="{{ \App\Models\ComplianceDocument::GROUP_PERIZINAN }}">
+                        {{ __('tps.documents.tabPerizinan') }}
+                    </x-ui.select.item>
+                    <x-ui.select.item value="{{ \App\Models\ComplianceDocument::GROUP_ISO }}">
+                        {{ __('tps.documents.tabIso') }}
+                    </x-ui.select.item>
+                </x-ui.select.content>
+            </x-ui.select>
             @error('doc_group')
                 <p class="mt-1 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
             @enderror
@@ -62,22 +62,22 @@
             <label for="doc_status" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                 {{ __('tps.documents.form.status') }}<span class="text-error-500">*</span>
             </label>
-            <select
-                id="doc_status"
-                name="status"
-                required
-                class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-            >
-                <option value="{{ \App\Models\ComplianceDocument::STATUS_AKTIF }}" @selected($selectedStatus === \App\Models\ComplianceDocument::STATUS_AKTIF)>
-                    {{ __('tps.documents.statusAktif') }}
-                </option>
-                <option value="{{ \App\Models\ComplianceDocument::STATUS_AKAN_BERAKHIR }}" @selected($selectedStatus === \App\Models\ComplianceDocument::STATUS_AKAN_BERAKHIR)>
-                    {{ __('tps.documents.statusAkanBerakhir') }}
-                </option>
-                <option value="{{ \App\Models\ComplianceDocument::STATUS_KEDALUWARSA }}" @selected($selectedStatus === \App\Models\ComplianceDocument::STATUS_KEDALUWARSA)>
-                    {{ __('tps.documents.statusKedaluwarsa') }}
-                </option>
-            </select>
+            <x-ui.select name="status" :default-value="$selectedStatus">
+                <x-ui.select.trigger id="doc_status">
+                    <x-ui.select.value placeholder="{{ __('tps.documents.form.status') }}" />
+                </x-ui.select.trigger>
+                <x-ui.select.content>
+                    <x-ui.select.item value="{{ \App\Models\ComplianceDocument::STATUS_AKTIF }}">
+                        {{ __('tps.documents.statusAktif') }}
+                    </x-ui.select.item>
+                    <x-ui.select.item value="{{ \App\Models\ComplianceDocument::STATUS_AKAN_BERAKHIR }}">
+                        {{ __('tps.documents.statusAkanBerakhir') }}
+                    </x-ui.select.item>
+                    <x-ui.select.item value="{{ \App\Models\ComplianceDocument::STATUS_KEDALUWARSA }}">
+                        {{ __('tps.documents.statusKedaluwarsa') }}
+                    </x-ui.select.item>
+                </x-ui.select.content>
+            </x-ui.select>
             @error('status')
                 <p class="mt-1 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
             @enderror

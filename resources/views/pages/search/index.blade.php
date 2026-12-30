@@ -19,7 +19,7 @@
             : url('/spills');
     @endphp
 
-    <x-common.page-breadcrumb pageTitle="tps.search.title" />
+    <x-common.page-breadcrumb pageTitle="tps.search.title" :show-title="false" />
 
     <div class="space-y-6">
         <!-- Header & Search Bar -->

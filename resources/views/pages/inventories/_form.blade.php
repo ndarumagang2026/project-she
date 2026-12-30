@@ -43,21 +43,23 @@
             <label for="waste_category_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {{ __('tps.inventories.form.wasteCategory') }}<span class="text-error-500">*</span>
             </label>
-            <select
-                id="waste_category_id"
+            <x-ui.select
                 name="waste_category_id"
-                x-model="selectedCategory"
-                @change="onCategoryChange()"
-                required
-                class="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                :default-value="$selectedCategoryId"
+                @change="selectedCategory = $event.detail.value; onCategoryChange()"
             >
-                <option value="">{{ __('tps.inventories.form.selectCategory') }}</option>
-                @foreach ($categories as $category)
-                    <option value="{{ $category->id }}" @selected($selectedCategoryId === (string) $category->id)>
-                        {{ $category->waste_code }} — {{ $category->name }} ({{ $category->hazard_characteristic }} • Maks. {{ $category->max_storage_days }} hari)
-                    </option>
-                @endforeach
-            </select>
+                <x-ui.select.trigger id="waste_category_id">
+                    <x-ui.select.value placeholder="{{ __('tps.inventories.form.selectCategory') }}" />
+                </x-ui.select.trigger>
+                <x-ui.select.content>
+                    <x-ui.select.item value="">{{ __('tps.inventories.form.selectCategory') }}</x-ui.select.item>
+                    @foreach ($categories as $category)
+                        <x-ui.select.item value="{{ $category->id }}">
+                            {{ $category->waste_code }} — {{ $category->name }} ({{ $category->hazard_characteristic }} • Maks. {{ $category->max_storage_days }} hari)
+                        </x-ui.select.item>
+                    @endforeach
+                </x-ui.select.content>
+            </x-ui.select>
             @error('waste_category_id')
                 <p class="mt-1.5 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
             @enderror
@@ -68,19 +70,19 @@
             <label for="storage_zone_id" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {{ __('tps.inventories.form.storageZone') }}<span class="text-error-500">*</span>
             </label>
-            <select
-                id="storage_zone_id"
-                name="storage_zone_id"
-                required
-                class="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-            >
-                <option value="">{{ __('tps.inventories.form.selectZone') }}</option>
-                @foreach ($zones as $zone)
-                    <option value="{{ $zone->id }}" @selected($selectedZoneId === (string) $zone->id)>
-                        {{ $zone->code }} — {{ $zone->name }} ({{ $zone->hazard_category }})
-                    </option>
-                @endforeach
-            </select>
+            <x-ui.select name="storage_zone_id" :default-value="$selectedZoneId">
+                <x-ui.select.trigger id="storage_zone_id">
+                    <x-ui.select.value placeholder="{{ __('tps.inventories.form.selectZone') }}" />
+                </x-ui.select.trigger>
+                <x-ui.select.content>
+                    <x-ui.select.item value="">{{ __('tps.inventories.form.selectZone') }}</x-ui.select.item>
+                    @foreach ($zones as $zone)
+                        <x-ui.select.item value="{{ $zone->id }}">
+                            {{ $zone->code }} — {{ $zone->name }} ({{ $zone->hazard_category }})
+                        </x-ui.select.item>
+                    @endforeach
+                </x-ui.select.content>
+            </x-ui.select>
             @error('storage_zone_id')
                 <p class="mt-1.5 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
             @enderror
@@ -178,18 +180,19 @@
                 {{ __('tps.inventories.form.msdsDocument') }}
                 <span class="text-xs font-normal text-gray-400">({{ __('tps.common.optional') }})</span>
             </label>
-            <select
-                id="msds_document_id"
-                name="msds_document_id"
-                class="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-            >
-                <option value="">{{ __('tps.inventories.form.noMsds') }}</option>
-                @foreach ($msdsDocuments as $msdsDoc)
-                    <option value="{{ $msdsDoc->id }}" @selected($selectedMsdsId === (string) $msdsDoc->id)>
-                        {{ $msdsDoc->chemical_name }} (CAS: {{ $msdsDoc->cas_number }})
-                    </option>
-                @endforeach
-            </select>
+            <x-ui.select name="msds_document_id" :default-value="$selectedMsdsId">
+                <x-ui.select.trigger id="msds_document_id">
+                    <x-ui.select.value placeholder="{{ __('tps.inventories.form.noMsds') }}" />
+                </x-ui.select.trigger>
+                <x-ui.select.content>
+                    <x-ui.select.item value="">{{ __('tps.inventories.form.noMsds') }}</x-ui.select.item>
+                    @foreach ($msdsDocuments as $msdsDoc)
+                        <x-ui.select.item value="{{ $msdsDoc->id }}">
+                            {{ $msdsDoc->chemical_name }} (CAS: {{ $msdsDoc->cas_number }})
+                        </x-ui.select.item>
+                    @endforeach
+                </x-ui.select.content>
+            </x-ui.select>
             @error('msds_document_id')
                 <p class="mt-1.5 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
             @enderror
@@ -201,18 +204,19 @@
             <label for="status" class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 {{ __('tps.inventories.form.status') }}<span class="text-error-500">*</span>
             </label>
-            <select
-                id="status"
-                name="status"
-                class="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-            >
-                <option value="{{ \App\Models\WasteInventory::STATUS_STORED }}" @selected($selectedStatus === \App\Models\WasteInventory::STATUS_STORED)>
-                    {{ __('tps.inventories.statusStored') }}
-                </option>
-                <option value="{{ \App\Models\WasteInventory::STATUS_SCHEDULED_PICKUP }}" @selected($selectedStatus === \App\Models\WasteInventory::STATUS_SCHEDULED_PICKUP)>
-                    {{ __('tps.inventories.statusScheduledPickup') }}
-                </option>
-            </select>
+            <x-ui.select name="status" :default-value="$selectedStatus">
+                <x-ui.select.trigger id="status">
+                    <x-ui.select.value placeholder="{{ __('tps.inventories.form.status') }}" />
+                </x-ui.select.trigger>
+                <x-ui.select.content>
+                    <x-ui.select.item value="{{ \App\Models\WasteInventory::STATUS_STORED }}">
+                        {{ __('tps.inventories.statusStored') }}
+                    </x-ui.select.item>
+                    <x-ui.select.item value="{{ \App\Models\WasteInventory::STATUS_SCHEDULED_PICKUP }}">
+                        {{ __('tps.inventories.statusScheduledPickup') }}
+                    </x-ui.select.item>
+                </x-ui.select.content>
+            </x-ui.select>
             @error('status')
                 <p class="mt-1.5 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
             @enderror

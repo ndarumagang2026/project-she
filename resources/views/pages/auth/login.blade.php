@@ -21,15 +21,17 @@
                         </div>
 
                         @if ($errors->any())
-                            <div class="mb-5 rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-300" role="alert">
-                                {{ $errors->first() }}
-                            </div>
+                            <x-ui.alert variant="destructive" dismissible class="mb-5">
+                                <x-svg.octagon-alert class="size-4" />
+                                <span>{{ $errors->first() }}</span>
+                            </x-ui.alert>
                         @endif
 
                         @if (session('status'))
-                            <div class="mb-5 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700 dark:border-success-500/30 dark:bg-success-500/15 dark:text-success-300" role="status">
-                                {{ session('status') }}
-                            </div>
+                            <x-ui.alert variant="success" dismissible class="mb-5">
+                                <x-svg.check-circle class="size-4" />
+                                <span>{{ session('status') }}</span>
+                            </x-ui.alert>
                         @endif
 
                         <form method="POST" action="{{ route('login.store') }}" class="space-y-5">

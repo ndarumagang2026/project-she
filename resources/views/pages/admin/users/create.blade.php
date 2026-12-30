@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="tps.users.createTitle" />
+    <x-common.page-breadcrumb pageTitle="tps.users.createTitle" :show-title="false" :parents="[['label' => 'tps.users.title', 'url' => route('admin.users.index')]]" />
 
     <div class="mx-auto max-w-3xl">
         <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs md:p-6 dark:border-gray-800 dark:bg-white/3">

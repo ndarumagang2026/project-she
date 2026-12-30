@@ -5,7 +5,7 @@
         $shouldReopenResolveModal = $errors->has('corrective_action') && old('_resolve_action');
     @endphp
 
-    <x-common.page-breadcrumb pageTitle="tps.spills.title" />
+    <x-common.page-breadcrumb pageTitle="tps.spills.title" :show-title="false" />
 
     <div
         class="space-y-6"
@@ -53,24 +53,23 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert variant="success" dismissible>
+                <x-svg.check-circle class="size-4" />
+                <span>{{ session('status') }}</span>
+            </x-ui.alert>
         @endif
 
         @if ($summary['active_dlh_required'] > 0)
-            <div class="rounded-2xl border border-error-300 bg-error-50 p-4 text-sm text-error-800 dark:border-error-500/40 dark:bg-error-500/15 dark:text-error-200" role="alert">
+            <x-ui.alert variant="destructive" dismissible class="rounded-2xl p-4">
+                <x-svg.octagon-alert class="size-5" />
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex items-start gap-3">
-                        <x-svg.octagon-alert class="mt-0.5 size-5 shrink-0 text-error-600 dark:text-error-400" />
-                        <div>
-                            <p class="font-bold">
-                                {{ __('tps.spills.activeDlhAlertTitle', ['count' => $summary['active_dlh_required']]) }}
-                            </p>
-                            <p class="mt-0.5 text-xs">
-                                {{ __('tps.spills.dlhBannerBody') }}
-                            </p>
-                        </div>
+                    <div>
+                        <p class="font-bold">
+                            {{ __('tps.spills.activeDlhAlertTitle', ['count' => $summary['active_dlh_required']]) }}
+                        </p>
+                        <p class="mt-0.5 text-xs opacity-90">
+                            {{ __('tps.spills.dlhBannerBody') }}
+                        </p>
                     </div>
                     <a
                         href="{{ route('spills.index', ['dlh' => 1]) }}"
@@ -79,7 +78,7 @@
                         {{ __('tps.spills.filterDlhOnly') }}
                     </a>
                 </div>
-            </div>
+            </x-ui.alert>
         @endif
 
         <!-- KPI Summary Strip -->
@@ -164,38 +163,42 @@
                                 </div>
                             </div>
                             <div class="sm:col-span-3">
-                                <select
-                                    name="status"
-                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-xs text-gray-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                                >
-                                    <option value="">{{ __('tps.spills.allStatuses') }}</option>
-                                    <option value="{{ \App\Models\SpillIncident::STATUS_DILAPORKAN }}" @selected($filters['status'] === \App\Models\SpillIncident::STATUS_DILAPORKAN)>
-                                        {{ __('tps.spills.statusDilaporkan') }}
-                                    </option>
-                                    <option value="{{ \App\Models\SpillIncident::STATUS_DALAM_PENANGANAN }}" @selected($filters['status'] === \App\Models\SpillIncident::STATUS_DALAM_PENANGANAN)>
-                                        {{ __('tps.spills.statusDalamPenanganan') }}
-                                    </option>
-                                    <option value="{{ \App\Models\SpillIncident::STATUS_SELESAI }}" @selected($filters['status'] === \App\Models\SpillIncident::STATUS_SELESAI)>
-                                        {{ __('tps.spills.statusSelesai') }}
-                                    </option>
-                                </select>
+                                <x-ui.select name="status" :default-value="$filters['status']" :auto-submit="true">
+                                    <x-ui.select.trigger size="sm" class="h-10 text-xs">
+                                        <x-ui.select.value placeholder="{{ __('tps.spills.allStatuses') }}" />
+                                    </x-ui.select.trigger>
+                                    <x-ui.select.content>
+                                        <x-ui.select.item value="">{{ __('tps.spills.allStatuses') }}</x-ui.select.item>
+                                        <x-ui.select.item value="{{ \App\Models\SpillIncident::STATUS_DILAPORKAN }}">
+                                            {{ __('tps.spills.statusDilaporkan') }}
+                                        </x-ui.select.item>
+                                        <x-ui.select.item value="{{ \App\Models\SpillIncident::STATUS_DALAM_PENANGANAN }}">
+                                            {{ __('tps.spills.statusDalamPenanganan') }}
+                                        </x-ui.select.item>
+                                        <x-ui.select.item value="{{ \App\Models\SpillIncident::STATUS_SELESAI }}">
+                                            {{ __('tps.spills.statusSelesai') }}
+                                        </x-ui.select.item>
+                                    </x-ui.select.content>
+                                </x-ui.select>
                             </div>
                             <div class="sm:col-span-2">
-                                <select
-                                    name="severity"
-                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-2.5 text-xs text-gray-800 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                                >
-                                    <option value="">{{ __('tps.spills.allSeverities') }}</option>
-                                    <option value="{{ \App\Models\SpillIncident::SEVERITY_RINGAN }}" @selected($filters['severity'] === \App\Models\SpillIncident::SEVERITY_RINGAN)>
-                                        {{ __('tps.spills.severityRingan') }}
-                                    </option>
-                                    <option value="{{ \App\Models\SpillIncident::SEVERITY_SEDANG }}" @selected($filters['severity'] === \App\Models\SpillIncident::SEVERITY_SEDANG)>
-                                        {{ __('tps.spills.severitySedang') }}
-                                    </option>
-                                    <option value="{{ \App\Models\SpillIncident::SEVERITY_DARURAT_TINGGI }}" @selected($filters['severity'] === \App\Models\SpillIncident::SEVERITY_DARURAT_TINGGI)>
-                                        {{ __('tps.spills.severityDaruratTinggi') }}
-                                    </option>
-                                </select>
+                                <x-ui.select name="severity" :default-value="$filters['severity']" :auto-submit="true">
+                                    <x-ui.select.trigger size="sm" class="h-10 text-xs">
+                                        <x-ui.select.value placeholder="{{ __('tps.spills.allSeverities') }}" />
+                                    </x-ui.select.trigger>
+                                    <x-ui.select.content>
+                                        <x-ui.select.item value="">{{ __('tps.spills.allSeverities') }}</x-ui.select.item>
+                                        <x-ui.select.item value="{{ \App\Models\SpillIncident::SEVERITY_RINGAN }}">
+                                            {{ __('tps.spills.severityRingan') }}
+                                        </x-ui.select.item>
+                                        <x-ui.select.item value="{{ \App\Models\SpillIncident::SEVERITY_SEDANG }}">
+                                            {{ __('tps.spills.severitySedang') }}
+                                        </x-ui.select.item>
+                                        <x-ui.select.item value="{{ \App\Models\SpillIncident::SEVERITY_DARURAT_TINGGI }}">
+                                            {{ __('tps.spills.severityDaruratTinggi') }}
+                                        </x-ui.select.item>
+                                    </x-ui.select.content>
+                                </x-ui.select>
                             </div>
                             <div class="flex items-center gap-1.5 sm:col-span-2">
                                 <button

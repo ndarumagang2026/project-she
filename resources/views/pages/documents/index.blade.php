@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="tps.documents.title" />
+    <x-common.page-breadcrumb pageTitle="tps.documents.title" :show-title="false" />
 
     <div
         class="space-y-6"
@@ -41,9 +41,10 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert variant="success" dismissible>
+                <x-svg.check-circle class="size-4" />
+                <span>{{ session('status') }}</span>
+            </x-ui.alert>
         @endif
 
         <!-- KPI Summary Strip -->
@@ -87,21 +88,23 @@
                     </div>
                 </div>
                 <div class="md:col-span-3">
-                    <select
-                        name="status"
-                        class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                    >
-                        <option value="">{{ __('tps.documents.allStatuses') }}</option>
-                        <option value="{{ \App\Models\ComplianceDocument::STATUS_AKTIF }}" @selected($filters['status'] === \App\Models\ComplianceDocument::STATUS_AKTIF)>
-                            {{ __('tps.documents.statusAktif') }}
-                        </option>
-                        <option value="{{ \App\Models\ComplianceDocument::STATUS_AKAN_BERAKHIR }}" @selected($filters['status'] === \App\Models\ComplianceDocument::STATUS_AKAN_BERAKHIR)>
-                            {{ __('tps.documents.statusAkanBerakhir') }}
-                        </option>
-                        <option value="{{ \App\Models\ComplianceDocument::STATUS_KEDALUWARSA }}" @selected($filters['status'] === \App\Models\ComplianceDocument::STATUS_KEDALUWARSA)>
-                            {{ __('tps.documents.statusKedaluwarsa') }}
-                        </option>
-                    </select>
+                    <x-ui.select name="status" :default-value="$filters['status']" :auto-submit="true">
+                        <x-ui.select.trigger>
+                            <x-ui.select.value placeholder="{{ __('tps.documents.allStatuses') }}" />
+                        </x-ui.select.trigger>
+                        <x-ui.select.content>
+                            <x-ui.select.item value="">{{ __('tps.documents.allStatuses') }}</x-ui.select.item>
+                            <x-ui.select.item value="{{ \App\Models\ComplianceDocument::STATUS_AKTIF }}">
+                                {{ __('tps.documents.statusAktif') }}
+                            </x-ui.select.item>
+                            <x-ui.select.item value="{{ \App\Models\ComplianceDocument::STATUS_AKAN_BERAKHIR }}">
+                                {{ __('tps.documents.statusAkanBerakhir') }}
+                            </x-ui.select.item>
+                            <x-ui.select.item value="{{ \App\Models\ComplianceDocument::STATUS_KEDALUWARSA }}">
+                                {{ __('tps.documents.statusKedaluwarsa') }}
+                            </x-ui.select.item>
+                        </x-ui.select.content>
+                    </x-ui.select>
                 </div>
                 <div class="flex items-center gap-2 md:col-span-3">
                     <button

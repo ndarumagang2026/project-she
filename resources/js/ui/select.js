@@ -8,7 +8,10 @@ export default (config = {}) => ({
     open: false,
     id: `ui-select-${++uid}`,
     multiple: config.multiple ?? false,
-    value: config.value ?? (config.multiple ? [] : null),
+    autoSubmit: config.autoSubmit ?? false,
+    value: config.multiple
+        ? (Array.isArray(config.value) ? config.value.map(String) : [])
+        : (config.value !== null && config.value !== undefined ? String(config.value) : ''),
     options: {},
     cleanup: [],
 
@@ -16,20 +19,33 @@ export default (config = {}) => ({
         return this.open ? 'open' : 'closed';
     },
 
+    get isEmpty() {
+        return this.multiple
+            ? this.value.length === 0
+            : (this.value === null || this.value === undefined || this.value === '');
+    },
+
     get label() {
-        if (this.multiple) return this.value.length ? this.value.map((v) => this.options[v]).join(', ') : null;
-        return this.value != null ? this.options[this.value] : null;
+        if (this.multiple) {
+            return this.value.length
+                ? this.value.map((v) => this.options[String(v)] ?? v).join(', ')
+                : null;
+        }
+        if (this.value === null || this.value === undefined) return null;
+        return this.options[String(this.value)] ?? null;
     },
 
     isSelected(value) {
-        return this.multiple ? this.value.includes(value) : this.value === value;
+        const key = String(value ?? '');
+        return this.multiple ? this.value.includes(key) : String(this.value ?? '') === key;
     },
 
     register(value, label) {
-        this.options[value] = label;
+        this.options[String(value ?? '')] = label;
     },
 
     toggle() {
+        if (this.$refs.trigger?.disabled) return;
         this.open ? this.close() : this.show();
     },
 
@@ -46,14 +62,24 @@ export default (config = {}) => ({
     },
 
     pick(value) {
+        const key = String(value ?? '');
         if (this.multiple) {
-            this.value = this.value.includes(value) ? this.value.filter((v) => v !== value) : [...this.value, value];
+            this.value = this.value.includes(key)
+                ? this.value.filter((v) => v !== key)
+                : [...this.value, key];
             this.$dispatch('change', { value: this.value });
             return;
         }
-        this.value = value;
-        this.$dispatch('change', { value });
+        this.value = key;
+        this.$dispatch('change', { value: key });
         this.close();
+
+        if (this.autoSubmit) {
+            this.$nextTick(() => {
+                const form = this.$el.closest('form');
+                if (form) form.requestSubmit();
+            });
+        }
     },
 
     items() {
@@ -76,7 +102,14 @@ export default (config = {}) => ({
         this.cleanup.push(anchorTo({ anchor: trigger, wrapper, content, ...options }));
         this.cleanup.push(onOutsidePress([wrapper, trigger], () => this.close(false)));
         this.cleanup.push(onEscape(() => this.close()));
-        requestAnimationFrame(() => this.highlight(this.items().find((el) => (this.multiple ? this.value.map(String).includes(el.dataset.value) : el.dataset.value === String(this.value))) ?? this.items()[0]));
+        requestAnimationFrame(() => {
+            const current = this.items().find((el) => (
+                this.multiple
+                    ? this.value.includes(el.dataset.value)
+                    : el.dataset.value === String(this.value ?? '')
+            ));
+            this.highlight(current ?? this.items()[0]);
+        });
     },
 
     unmount() {

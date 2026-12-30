@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="tps.inventories.title" />
+    <x-common.page-breadcrumb pageTitle="tps.inventories.title" :show-title="false" />
 
     @php
         $hasDisposeErrors = $errors->has('festronik_manifest_no')
@@ -51,15 +51,17 @@
 
         <!-- Flash Notification -->
         @if (session('status'))
-            <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert variant="success" dismissible>
+                <x-svg.check-circle class="size-4" />
+                <span>{{ session('status') }}</span>
+            </x-ui.alert>
         @endif
 
         @if ($errors->has('status'))
-            <div class="rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-300" role="alert">
-                {{ $errors->first('status') }}
-            </div>
+            <x-ui.alert variant="destructive" dismissible>
+                <x-svg.octagon-alert class="size-4" />
+                <span>{{ $errors->first('status') }}</span>
+            </x-ui.alert>
         @endif
 
         <!-- KPI Summary Strip -->
@@ -87,9 +89,42 @@
             </div>
         </div>
 
-        <!-- Filter & Logbook Table Card -->
+        <!-- DataTable Card -->
         <div class="rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-white/3">
-            <form method="GET" action="{{ route('inventories.index') }}" class="border-b border-gray-200 p-5 dark:border-gray-800">
+            <form method="GET" action="{{ route('inventories.index') }}" class="space-y-3 border-b border-gray-200 p-5 dark:border-gray-800">
+                @if ($filters['sort'] !== '')
+                    <input type="hidden" name="sort" value="{{ $filters['sort'] }}" />
+                    <input type="hidden" name="direction" value="{{ $filters['direction'] }}" />
+                @endif
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                        <span>{{ __('tps.datatable.show') }}</span>
+                        <div class="w-20">
+                            <x-ui.select name="per_page" :default-value="(string) $filters['per_page']" :auto-submit="true">
+                                <x-ui.select.trigger size="sm">
+                                    <x-ui.select.value />
+                                </x-ui.select.trigger>
+                                <x-ui.select.content>
+                                    @foreach ([10, 25, 50] as $sizeOption)
+                                        <x-ui.select.item value="{{ $sizeOption }}">{{ $sizeOption }}</x-ui.select.item>
+                                    @endforeach
+                                </x-ui.select.content>
+                            </x-ui.select>
+                        </div>
+                        <span>{{ __('tps.datatable.entries') }}</span>
+                    </div>
+
+                    @if ($filters['search'] !== '' || $filters['hazard'] !== '' || $filters['zone'] !== null || $filters['status'] !== '' || $filters['sort'] !== '')
+                        <a
+                            href="{{ route('inventories.index') }}"
+                            class="inline-flex h-9 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/5"
+                        >
+                            {{ __('tps.common.reset') }}
+                        </a>
+                    @endif
+                </div>
+
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-12">
                     <div class="md:col-span-4">
                         <div class="relative">
@@ -101,72 +136,66 @@
                                 name="search"
                                 value="{{ $filters['search'] }}"
                                 placeholder="{{ __('tps.inventories.searchPlaceholder') }}"
-                                class="h-11 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 ps-10 pe-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                                class="h-11 w-full rounded-[10px] border border-gray-300 bg-transparent py-2.5 ps-10 pe-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                             />
                         </div>
                     </div>
 
                     <div class="md:col-span-2">
-                        <select
-                            name="hazard"
-                            class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                        >
-                            <option value="">{{ __('tps.inventories.allHazards') }}</option>
-                            @foreach ($hazards as $hazardOption)
-                                <option value="{{ $hazardOption }}" @selected($filters['hazard'] === $hazardOption)>
-                                    {{ $hazardOption }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-ui.select name="hazard" :default-value="$filters['hazard']" :auto-submit="true">
+                            <x-ui.select.trigger>
+                                <x-ui.select.value placeholder="{{ __('tps.inventories.allHazards') }}" />
+                            </x-ui.select.trigger>
+                            <x-ui.select.content>
+                                <x-ui.select.item value="">{{ __('tps.inventories.allHazards') }}</x-ui.select.item>
+                                @foreach ($hazards as $hazardOption)
+                                    <x-ui.select.item value="{{ $hazardOption }}">{{ $hazardOption }}</x-ui.select.item>
+                                @endforeach
+                            </x-ui.select.content>
+                        </x-ui.select>
                     </div>
 
                     <div class="md:col-span-2">
-                        <select
-                            name="zone"
-                            class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                        >
-                            <option value="">{{ __('tps.inventories.allZones') }}</option>
-                            @foreach ($zones as $zone)
-                                <option value="{{ $zone->id }}" @selected($filters['zone'] === $zone->id)>
-                                    {{ $zone->code }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-ui.select name="zone" :default-value="(string) ($filters['zone'] ?? '')" :auto-submit="true">
+                            <x-ui.select.trigger>
+                                <x-ui.select.value placeholder="{{ __('tps.inventories.allZones') }}" />
+                            </x-ui.select.trigger>
+                            <x-ui.select.content>
+                                <x-ui.select.item value="">{{ __('tps.inventories.allZones') }}</x-ui.select.item>
+                                @foreach ($zones as $zone)
+                                    <x-ui.select.item value="{{ $zone->id }}">{{ $zone->code }}</x-ui.select.item>
+                                @endforeach
+                            </x-ui.select.content>
+                        </x-ui.select>
                     </div>
 
                     <div class="md:col-span-2">
-                        <select
-                            name="status"
-                            class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                        >
-                            <option value="">{{ __('tps.inventories.allStatuses') }}</option>
-                            <option value="{{ \App\Models\WasteInventory::STATUS_STORED }}" @selected($filters['status'] === \App\Models\WasteInventory::STATUS_STORED)>
-                                {{ __('tps.inventories.statusStored') }}
-                            </option>
-                            <option value="{{ \App\Models\WasteInventory::STATUS_SCHEDULED_PICKUP }}" @selected($filters['status'] === \App\Models\WasteInventory::STATUS_SCHEDULED_PICKUP)>
-                                {{ __('tps.inventories.statusScheduledPickup') }}
-                            </option>
-                            <option value="{{ \App\Models\WasteInventory::STATUS_DISPOSED }}" @selected($filters['status'] === \App\Models\WasteInventory::STATUS_DISPOSED)>
-                                {{ __('tps.inventories.statusDisposed') }}
-                            </option>
-                        </select>
+                        <x-ui.select name="status" :default-value="$filters['status']" :auto-submit="true">
+                            <x-ui.select.trigger>
+                                <x-ui.select.value placeholder="{{ __('tps.inventories.allStatuses') }}" />
+                            </x-ui.select.trigger>
+                            <x-ui.select.content>
+                                <x-ui.select.item value="">{{ __('tps.inventories.allStatuses') }}</x-ui.select.item>
+                                <x-ui.select.item value="{{ \App\Models\WasteInventory::STATUS_STORED }}">
+                                    {{ __('tps.inventories.statusStored') }}
+                                </x-ui.select.item>
+                                <x-ui.select.item value="{{ \App\Models\WasteInventory::STATUS_SCHEDULED_PICKUP }}">
+                                    {{ __('tps.inventories.statusScheduledPickup') }}
+                                </x-ui.select.item>
+                                <x-ui.select.item value="{{ \App\Models\WasteInventory::STATUS_DISPOSED }}">
+                                    {{ __('tps.inventories.statusDisposed') }}
+                                </x-ui.select.item>
+                            </x-ui.select.content>
+                        </x-ui.select>
                     </div>
 
-                    <div class="flex items-center gap-2 md:col-span-2">
+                    <div class="flex items-center md:col-span-2">
                         <button
                             type="submit"
-                            class="inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white shadow-theme-xs transition hover:bg-brand-700"
+                            class="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white shadow-theme-xs transition hover:bg-brand-700"
                         >
-                            {{ __('tps.common.filter') }}
+                            {{ __('tps.common.search') }}
                         </button>
-                        @if ($filters['search'] !== '' || $filters['hazard'] !== '' || $filters['zone'] !== null || $filters['status'] !== '')
-                            <a
-                                href="{{ route('inventories.index') }}"
-                                class="inline-flex h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/5"
-                            >
-                                {{ __('tps.common.reset') }}
-                            </a>
-                        @endif
                     </div>
                 </div>
             </form>
@@ -177,22 +206,22 @@
                     <thead class="bg-gray-50 dark:bg-white/3">
                         <tr>
                             <th scope="col" class="px-4 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                {{ __('tps.inventories.table.batchCode') }}
+                                <x-ui.datatable-sort column="batch_number" :label="__('tps.inventories.table.batchCode')" :sort="$filters['sort']" :direction="$filters['direction']" />
                             </th>
                             <th scope="col" class="px-4 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                {{ __('tps.inventories.table.wasteName') }}
+                                <x-ui.datatable-sort column="entry_date" :label="__('tps.inventories.table.wasteName')" :sort="$filters['sort']" :direction="$filters['direction']" />
                             </th>
                             <th scope="col" class="px-4 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
                                 {{ __('tps.inventories.table.hazard') }}
                             </th>
                             <th scope="col" class="px-4 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                {{ __('tps.inventories.table.stockPackage') }}
+                                <x-ui.datatable-sort column="weight_kg" :label="__('tps.inventories.table.stockPackage')" :sort="$filters['sort']" :direction="$filters['direction']" />
                             </th>
                             <th scope="col" class="px-4 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
                                 {{ __('tps.inventories.table.zone') }}
                             </th>
                             <th scope="col" class="px-4 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                {{ __('tps.inventories.table.storagePeriod') }}
+                                <x-ui.datatable-sort column="max_expiry_date" :label="__('tps.inventories.table.storagePeriod')" :sort="$filters['sort']" :direction="$filters['direction']" />
                             </th>
                             <th scope="col" class="px-4 py-3.5 text-end text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
                                 {{ __('tps.inventories.table.actions') }}
@@ -356,42 +385,50 @@
                 </table>
             </div>
 
-            @if ($inventories->hasPages())
+            @if ($inventories->total() > 0)
                 <div class="border-t border-gray-200 px-5 py-4 dark:border-gray-800">
                     {{ $inventories->links() }}
                 </div>
             @endif
         </div>
 
-        <!-- 3 Segregation Zone Info Cards (Zona A, B, C) -->
-        <div>
-            <h2 class="mb-3 text-sm font-semibold text-gray-800 dark:text-white/90">
-                {{ __('tps.inventories.segregationTitle') }}
-            </h2>
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs dark:border-gray-800 dark:bg-white/3">
-                    <div class="text-xs font-bold tracking-wider text-error-700 uppercase dark:text-error-400">
-                        {{ __('tps.inventories.zoneATitle') }}
+        <!-- Collapsible Segregation Zone Reference -->
+        <div x-data="{ guideOpen: false }" class="rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-white/3">
+            <button
+                type="button"
+                @click="guideOpen = !guideOpen"
+                :aria-expanded="guideOpen ? 'true' : 'false'"
+                class="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-4 text-start text-sm font-semibold text-gray-800 transition hover:bg-gray-50/70 dark:text-white/90 dark:hover:bg-white/2"
+            >
+                <span>{{ __('tps.inventories.segregationTitle') }}</span>
+                <x-svg.chevron-down class="size-4 text-gray-500 transition-transform duration-200" ::class="guideOpen ? 'rotate-180' : ''" />
+            </button>
+            <div x-show="guideOpen" x-transition x-cloak class="border-t border-gray-100 p-5 dark:border-gray-800">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-white/3">
+                        <div class="text-xs font-bold tracking-wider text-error-700 uppercase dark:text-error-400">
+                            {{ __('tps.inventories.zoneATitle') }}
+                        </div>
+                        <p class="mt-1.5 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+                            {{ __('tps.inventories.zoneADesc') }}
+                        </p>
                     </div>
-                    <p class="mt-2 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
-                        {{ __('tps.inventories.zoneADesc') }}
-                    </p>
-                </div>
-                <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs dark:border-gray-800 dark:bg-white/3">
-                    <div class="text-xs font-bold tracking-wider text-warning-700 uppercase dark:text-warning-400">
-                        {{ __('tps.inventories.zoneBTitle') }}
+                    <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-white/3">
+                        <div class="text-xs font-bold tracking-wider text-warning-700 uppercase dark:text-warning-400">
+                            {{ __('tps.inventories.zoneBTitle') }}
+                        </div>
+                        <p class="mt-1.5 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+                            {{ __('tps.inventories.zoneBDesc') }}
+                        </p>
                     </div>
-                    <p class="mt-2 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
-                        {{ __('tps.inventories.zoneBDesc') }}
-                    </p>
-                </div>
-                <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-theme-xs dark:border-gray-800 dark:bg-white/3">
-                    <div class="text-xs font-bold tracking-wider text-brand-700 uppercase dark:text-brand-400">
-                        {{ __('tps.inventories.zoneCTitle') }}
+                    <div class="rounded-xl border border-gray-100 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-white/3">
+                        <div class="text-xs font-bold tracking-wider text-brand-700 uppercase dark:text-brand-400">
+                            {{ __('tps.inventories.zoneCTitle') }}
+                        </div>
+                        <p class="mt-1.5 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
+                            {{ __('tps.inventories.zoneCDesc') }}
+                        </p>
                     </div>
-                    <p class="mt-2 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
-                        {{ __('tps.inventories.zoneCDesc') }}
-                    </p>
                 </div>
             </div>
         </div>

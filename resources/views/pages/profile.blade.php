@@ -66,9 +66,10 @@
                 </div>
 
                 @if (session('status'))
-                    <div class="mb-5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                        {{ session('status') }}
-                    </div>
+                    <x-ui.alert variant="success" dismissible class="mb-5">
+                        <x-svg.check-circle class="size-4" />
+                        <span>{{ session('status') }}</span>
+                    </x-ui.alert>
                 @endif
 
                 <form method="POST" action="{{ route('profile.update') }}" class="space-y-4">
@@ -168,9 +169,10 @@
                 </div>
 
                 @if (session('password_status'))
-                    <div class="mb-5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                        {{ session('password_status') }}
-                    </div>
+                    <x-ui.alert variant="success" dismissible class="mb-5">
+                        <x-svg.check-circle class="size-4" />
+                        <span>{{ session('password_status') }}</span>
+                    </x-ui.alert>
                 @endif
 
                 <form method="POST" action="{{ route('profile.password.update') }}" class="space-y-4">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="tps.msds.title" />
+    <x-common.page-breadcrumb pageTitle="tps.msds.title" :show-title="false" />
 
     <div class="space-y-6">
         <!-- Header & Primary Action -->
@@ -26,9 +26,10 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert variant="success" dismissible>
+                <x-svg.check-circle class="size-4" />
+                <span>{{ session('status') }}</span>
+            </x-ui.alert>
         @endif
 
         <!-- KPI Summary Strip -->
@@ -70,32 +71,32 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <select
-                        name="signal_word"
-                        class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                    >
-                        <option value="">{{ __('tps.msds.allSignals') }}</option>
-                        <option value="{{ \App\Models\MsdsDocument::SIGNAL_BAHAYA }}" @selected($filters['signal_word'] === \App\Models\MsdsDocument::SIGNAL_BAHAYA)>
-                            BAHAYA
-                        </option>
-                        <option value="{{ \App\Models\MsdsDocument::SIGNAL_PERINGATAN }}" @selected($filters['signal_word'] === \App\Models\MsdsDocument::SIGNAL_PERINGATAN)>
-                            PERINGATAN
-                        </option>
-                    </select>
+                    <x-ui.select name="signal_word" :default-value="$filters['signal_word']" :auto-submit="true">
+                        <x-ui.select.trigger>
+                            <x-ui.select.value placeholder="{{ __('tps.msds.allSignals') }}" />
+                        </x-ui.select.trigger>
+                        <x-ui.select.content>
+                            <x-ui.select.item value="">{{ __('tps.msds.allSignals') }}</x-ui.select.item>
+                            <x-ui.select.item value="{{ \App\Models\MsdsDocument::SIGNAL_BAHAYA }}">BAHAYA</x-ui.select.item>
+                            <x-ui.select.item value="{{ \App\Models\MsdsDocument::SIGNAL_PERINGATAN }}">PERINGATAN</x-ui.select.item>
+                        </x-ui.select.content>
+                    </x-ui.select>
                 </div>
 
                 <div class="md:col-span-3">
-                    <select
-                        name="category"
-                        class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                    >
-                        <option value="">{{ __('tps.msds.allCategories') }}</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->id }}" @selected($filters['category'] === $category->id)>
-                                {{ $category->waste_code }} — {{ $category->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <x-ui.select name="category" :default-value="(string) ($filters['category'] ?? '')" :auto-submit="true">
+                        <x-ui.select.trigger>
+                            <x-ui.select.value placeholder="{{ __('tps.msds.allCategories') }}" />
+                        </x-ui.select.trigger>
+                        <x-ui.select.content>
+                            <x-ui.select.item value="">{{ __('tps.msds.allCategories') }}</x-ui.select.item>
+                            @foreach ($categories as $category)
+                                <x-ui.select.item value="{{ $category->id }}">
+                                    {{ $category->waste_code }} — {{ $category->name }}
+                                </x-ui.select.item>
+                            @endforeach
+                        </x-ui.select.content>
+                    </x-ui.select>
                 </div>
 
                 <div class="flex items-center gap-2 md:col-span-2">

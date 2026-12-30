@@ -28,6 +28,11 @@ class WasteInventoryController extends Controller
         $hazard = $request->string('hazard')->toString();
         $zoneId = $request->integer('zone');
         $status = $request->string('status')->toString();
+        $perPage = in_array($request->integer('per_page'), [10, 25, 50], true) ? $request->integer('per_page') : 10;
+        $sort = $request->string('sort')->toString();
+        $direction = $request->string('direction')->toString() === 'desc' ? 'desc' : 'asc';
+        $allowedSorts = ['batch_number', 'weight_kg', 'entry_date', 'max_expiry_date', 'status'];
+        $activeSort = in_array($sort, $allowedSorts, true) ? $sort : '';
 
         $allowedHazards = WasteCategory::HAZARD_CHARACTERISTICS;
         $activeHazard = in_array($hazard, $allowedHazards, true) ? $hazard : '';
@@ -71,10 +76,15 @@ class WasteInventoryController extends Controller
             })
             ->when($zoneId > 0, fn (Builder $query): Builder => $query->where('storage_zone_id', $zoneId))
             ->when($activeStatus !== '', fn (Builder $query): Builder => $query->where('status', $activeStatus))
-            ->orderByRaw("CASE status WHEN 'stored' THEN 0 WHEN 'scheduled_pickup' THEN 1 ELSE 2 END")
-            ->orderBy('max_expiry_date')
-            ->orderByDesc('id')
-            ->paginate(10)
+            ->when(
+                $activeSort !== '',
+                fn (Builder $query): Builder => $query->orderBy($activeSort, $direction)->orderByDesc('id'),
+                fn (Builder $query): Builder => $query
+                    ->orderByRaw("CASE status WHEN 'stored' THEN 0 WHEN 'scheduled_pickup' THEN 1 ELSE 2 END")
+                    ->orderBy('max_expiry_date')
+                    ->orderByDesc('id'),
+            )
+            ->paginate($perPage)
             ->withQueryString();
 
         $summary = [
@@ -104,6 +114,9 @@ class WasteInventoryController extends Controller
                 'hazard' => $activeHazard,
                 'zone' => $zoneId > 0 ? $zoneId : null,
                 'status' => $activeStatus,
+                'per_page' => $perPage,
+                'sort' => $activeSort,
+                'direction' => $direction,
             ],
         ]);
     }

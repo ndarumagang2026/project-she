@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="tps.users.title" />
+    <x-common.page-breadcrumb pageTitle="tps.users.title" :show-title="false" />
 
     <div
         class="space-y-6"
@@ -45,9 +45,10 @@
 
         <!-- Flash Notification -->
         @if (session('status'))
-            <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert variant="success" dismissible>
+                <x-svg.check-circle class="size-4" />
+                <span>{{ session('status') }}</span>
+            </x-ui.alert>
         @endif
 
         <!-- KPI Summary Cards -->
@@ -70,10 +71,43 @@
             </div>
         </div>
 
-        <!-- Filter & Table Card -->
+        <!-- DataTable Card -->
         <div class="rounded-2xl border border-gray-200 bg-white shadow-theme-xs dark:border-gray-800 dark:bg-white/3">
             <!-- Filter Bar -->
-            <form method="GET" action="{{ route('admin.users.index') }}" class="border-b border-gray-200 p-5 dark:border-gray-800">
+            <form method="GET" action="{{ route('admin.users.index') }}" class="space-y-3 border-b border-gray-200 p-5 dark:border-gray-800">
+                @if ($filters['sort'] !== '')
+                    <input type="hidden" name="sort" value="{{ $filters['sort'] }}" />
+                    <input type="hidden" name="direction" value="{{ $filters['direction'] }}" />
+                @endif
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                        <span>{{ __('tps.datatable.show') }}</span>
+                        <div class="w-20">
+                            <x-ui.select name="per_page" :default-value="(string) $filters['per_page']" :auto-submit="true">
+                                <x-ui.select.trigger size="sm">
+                                    <x-ui.select.value />
+                                </x-ui.select.trigger>
+                                <x-ui.select.content>
+                                    @foreach ([10, 25, 50] as $sizeOption)
+                                        <x-ui.select.item value="{{ $sizeOption }}">{{ $sizeOption }}</x-ui.select.item>
+                                    @endforeach
+                                </x-ui.select.content>
+                            </x-ui.select>
+                        </div>
+                        <span>{{ __('tps.datatable.entries') }}</span>
+                    </div>
+
+                    @if ($filters['search'] !== '' || $filters['role'] !== '' || $filters['status'] !== '' || $filters['sort'] !== '')
+                        <a
+                            href="{{ route('admin.users.index') }}"
+                            class="inline-flex h-9 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/5"
+                        >
+                            {{ __('tps.common.reset') }}
+                        </a>
+                    @endif
+                </div>
+
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-12">
                     <div class="md:col-span-5">
                         <div class="relative">
@@ -85,51 +119,45 @@
                                 name="search"
                                 value="{{ $filters['search'] }}"
                                 placeholder="{{ __('tps.users.searchPlaceholder') }}"
-                                class="h-11 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 ps-10 pe-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                                class="h-11 w-full rounded-[10px] border border-gray-300 bg-transparent py-2.5 ps-10 pe-4 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                             />
                         </div>
                     </div>
 
                     <div class="md:col-span-3">
-                        <select
-                            name="role"
-                            class="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                        >
-                            <option value="">{{ __('tps.users.allRoles') }}</option>
-                            @foreach ($roles as $roleValue => $roleLabel)
-                                <option value="{{ $roleValue }}" @selected($filters['role'] === $roleValue)>
-                                    {{ $roleLabel }}
-                                </option>
-                            @endforeach
-                        </select>
+                        <x-ui.select name="role" :default-value="$filters['role']" :auto-submit="true">
+                            <x-ui.select.trigger>
+                                <x-ui.select.value placeholder="{{ __('tps.users.allRoles') }}" />
+                            </x-ui.select.trigger>
+                            <x-ui.select.content>
+                                <x-ui.select.item value="">{{ __('tps.users.allRoles') }}</x-ui.select.item>
+                                @foreach ($roles as $roleValue => $roleLabel)
+                                    <x-ui.select.item value="{{ $roleValue }}">{{ $roleLabel }}</x-ui.select.item>
+                                @endforeach
+                            </x-ui.select.content>
+                        </x-ui.select>
                     </div>
 
                     <div class="md:col-span-2">
-                        <select
-                            name="status"
-                            class="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                        >
-                            <option value="">{{ __('tps.users.allStatuses') }}</option>
-                            <option value="active" @selected($filters['status'] === 'active')>{{ __('tps.common.active') }}</option>
-                            <option value="inactive" @selected($filters['status'] === 'inactive')>{{ __('tps.common.inactive') }}</option>
-                        </select>
+                        <x-ui.select name="status" :default-value="$filters['status']" :auto-submit="true">
+                            <x-ui.select.trigger>
+                                <x-ui.select.value placeholder="{{ __('tps.users.allStatuses') }}" />
+                            </x-ui.select.trigger>
+                            <x-ui.select.content>
+                                <x-ui.select.item value="">{{ __('tps.users.allStatuses') }}</x-ui.select.item>
+                                <x-ui.select.item value="active">{{ __('tps.common.active') }}</x-ui.select.item>
+                                <x-ui.select.item value="inactive">{{ __('tps.common.inactive') }}</x-ui.select.item>
+                            </x-ui.select.content>
+                        </x-ui.select>
                     </div>
 
-                    <div class="flex items-center gap-2 md:col-span-2">
+                    <div class="flex items-center md:col-span-2">
                         <button
                             type="submit"
-                            class="inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white shadow-theme-xs transition hover:bg-brand-700"
+                            class="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white shadow-theme-xs transition hover:bg-brand-700"
                         >
-                            {{ __('tps.common.filter') }}
+                            {{ __('tps.common.search') }}
                         </button>
-                        @if ($filters['search'] !== '' || $filters['role'] !== '' || $filters['status'] !== '')
-                            <a
-                                href="{{ route('admin.users.index') }}"
-                                class="inline-flex h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-white/5"
-                            >
-                                {{ __('tps.common.reset') }}
-                            </a>
-                        @endif
                     </div>
                 </div>
             </form>
@@ -140,16 +168,16 @@
                     <thead class="bg-gray-50 dark:bg-white/3">
                         <tr>
                             <th scope="col" class="px-5 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                {{ __('tps.users.table.user') }}
+                                <x-ui.datatable-sort column="name" :label="__('tps.users.table.user')" :sort="$filters['sort']" :direction="$filters['direction']" />
                             </th>
                             <th scope="col" class="px-5 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                {{ __('tps.users.table.employeeDept') }}
+                                <x-ui.datatable-sort column="employee_id" :label="__('tps.users.table.employeeDept')" :sort="$filters['sort']" :direction="$filters['direction']" />
                             </th>
                             <th scope="col" class="px-5 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                {{ __('tps.users.table.role') }}
+                                <x-ui.datatable-sort column="role" :label="__('tps.users.table.role')" :sort="$filters['sort']" :direction="$filters['direction']" />
                             </th>
                             <th scope="col" class="px-5 py-3.5 text-start text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
-                                {{ __('tps.users.table.status') }}
+                                <x-ui.datatable-sort column="is_active" :label="__('tps.users.table.status')" :sort="$filters['sort']" :direction="$filters['direction']" />
                             </th>
                             <th scope="col" class="px-5 py-3.5 text-end text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
                                 {{ __('tps.users.table.actions') }}
@@ -282,7 +310,7 @@
                 </table>
             </div>
 
-            @if ($users->hasPages())
+            @if ($users->total() > 0)
                 <div class="border-t border-gray-200 px-5 py-4 dark:border-gray-800">
                     {{ $users->links() }}
                 </div>

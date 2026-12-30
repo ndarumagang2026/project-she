@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="tps.inventories.detailTitle" />
+    <x-common.page-breadcrumb pageTitle="tps.inventories.detailTitle" :show-title="false" :parents="[['label' => 'tps.inventories.title', 'url' => route('inventories.index')]]" />
 
     @php
         $category = $inventory->wasteCategory;
@@ -107,15 +107,17 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert variant="success" dismissible>
+                <x-svg.check-circle class="size-4" />
+                <span>{{ session('status') }}</span>
+            </x-ui.alert>
         @endif
 
         @if ($errors->has('status'))
-            <div class="rounded-xl border border-error-200 bg-error-50 px-4 py-3 text-sm text-error-700 dark:border-error-500/30 dark:bg-error-500/15 dark:text-error-300" role="alert">
-                {{ $errors->first('status') }}
-            </div>
+            <x-ui.alert variant="destructive" dismissible>
+                <x-svg.octagon-alert class="size-4" />
+                <span>{{ $errors->first('status') }}</span>
+            </x-ui.alert>
         @endif
 
         <!-- Detail Summary Grid -->

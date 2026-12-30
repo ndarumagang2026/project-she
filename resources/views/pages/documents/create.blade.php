@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="tps.documents.createTitle" />
+    <x-common.page-breadcrumb pageTitle="tps.documents.createTitle" :show-title="false" :parents="[['label' => 'tps.documents.title', 'url' => route('documents.index')]]" />
 
     <div class="mx-auto max-w-4xl space-y-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

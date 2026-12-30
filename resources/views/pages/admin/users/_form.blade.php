@@ -101,30 +101,27 @@
             </label>
             @if ($isSelf)
                 <input type="hidden" name="role" value="{{ $managedUser->role }}" />
-                <select
-                    id="role"
-                    disabled
-                    class="h-11 w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-400"
-                >
-                    @foreach ($roles as $roleValue => $roleLabel)
-                        <option value="{{ $roleValue }}" @selected($selectedRole === $roleValue)>
-                            {{ $roleLabel }}
-                        </option>
-                    @endforeach
-                </select>
+                <x-ui.select :default-value="$selectedRole">
+                    <x-ui.select.trigger id="role" disabled>
+                        <x-ui.select.value placeholder="{{ __('tps.users.form.role') }}" />
+                    </x-ui.select.trigger>
+                    <x-ui.select.content>
+                        @foreach ($roles as $roleValue => $roleLabel)
+                            <x-ui.select.item value="{{ $roleValue }}">{{ $roleLabel }}</x-ui.select.item>
+                        @endforeach
+                    </x-ui.select.content>
+                </x-ui.select>
             @else
-                <select
-                    id="role"
-                    name="role"
-                    required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
-                >
-                    @foreach ($roles as $roleValue => $roleLabel)
-                        <option value="{{ $roleValue }}" @selected($selectedRole === $roleValue)>
-                            {{ $roleLabel }}
-                        </option>
-                    @endforeach
-                </select>
+                <x-ui.select name="role" :default-value="$selectedRole">
+                    <x-ui.select.trigger id="role">
+                        <x-ui.select.value placeholder="{{ __('tps.users.form.role') }}" />
+                    </x-ui.select.trigger>
+                    <x-ui.select.content>
+                        @foreach ($roles as $roleValue => $roleLabel)
+                            <x-ui.select.item value="{{ $roleValue }}">{{ $roleLabel }}</x-ui.select.item>
+                        @endforeach
+                    </x-ui.select.content>
+                </x-ui.select>
             @endif
             @error('role')
                 <p class="mt-1.5 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>

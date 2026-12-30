@@ -61,9 +61,9 @@
                             {{ $inventory->wasteCategory?->waste_code ?? '-' }}
                         </td>
                         <td class="px-3 py-3">
-                            <div class="font-semibold text-gray-800 dark:text-white/90">
+                            <a href="{{ route('inventories.show', $inventory) }}" class="font-semibold text-gray-800 transition hover:text-brand-700 hover:underline dark:text-white/90 dark:hover:text-brand-400">
                                 {{ $inventory->wasteCategory?->name ?? '-' }}
-                            </div>
+                            </a>
                             <div class="text-[11px] text-gray-500 dark:text-gray-400">
                                 {{ $inventory->batch_number }}
                             </div>

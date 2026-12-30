@@ -17,7 +17,7 @@
             : __('tps.documents.tabPerizinan');
     @endphp
 
-    <x-common.page-breadcrumb pageTitle="tps.documents.detailTitle" />
+    <x-common.page-breadcrumb pageTitle="tps.documents.detailTitle" :show-title="false" :parents="[['label' => 'tps.documents.title', 'url' => route('documents.index')]]" />
 
     <div class="mx-auto max-w-4xl space-y-6" x-data="{ deleteModalOpen: false }" @keydown.escape.window="deleteModalOpen = false">
         <!-- Header & Actions -->
@@ -78,9 +78,10 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert variant="success" dismissible>
+                <x-svg.check-circle class="size-4" />
+                <span>{{ session('status') }}</span>
+            </x-ui.alert>
         @endif
 
         <!-- Document Detail Card -->

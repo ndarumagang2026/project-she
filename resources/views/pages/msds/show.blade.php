@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-common.page-breadcrumb pageTitle="tps.msds.title" />
+    <x-common.page-breadcrumb :pageTitle="$msd->chemical_name" :show-title="false" :parents="[['label' => 'tps.msds.title', 'url' => route('msds.index')]]" />
 
     @php
         $physical = is_array($msd->physical_properties) ? $msd->physical_properties : [];
@@ -86,9 +86,10 @@
         </div>
 
         @if (session('status'))
-            <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-300" role="status">
-                {{ session('status') }}
-            </div>
+            <x-ui.alert variant="success" dismissible>
+                <x-svg.check-circle class="size-4" />
+                <span>{{ session('status') }}</span>
+            </x-ui.alert>
         @endif
 
         <!-- Block 1: Identity & GHS Hazard Pictograms -->

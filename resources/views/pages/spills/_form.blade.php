@@ -27,14 +27,14 @@
             const parsed = parseFloat(this.volume);
             return (!Number.isNaN(parsed) && parsed > 20) || this.severity === 'darurat_tinggi';
         },
-        fillChemical(event) {
-            const label = this.categoryLabels[event.target.value];
+        fillChemical(val) {
+            const label = this.categoryLabels[val];
             if (label && this.$refs.chemicalNameInput && !this.$refs.chemicalNameInput.value.trim()) {
                 this.$refs.chemicalNameInput.value = label;
             }
         },
-        fillLocation(event) {
-            const label = this.zoneLabels[event.target.value];
+        fillLocation(val) {
+            const label = this.zoneLabels[val];
             if (label && this.$refs.locationDetailInput && !this.$refs.locationDetailInput.value.trim()) {
                 this.$refs.locationDetailInput.value = label;
             }
@@ -72,19 +72,23 @@
                     {{ __('tps.spills.form.wasteCategory') }}
                     <span class="font-normal text-gray-400">({{ __('tps.common.optional') }})</span>
                 </label>
-                <select
-                    id="spill_waste_category_id"
+                <x-ui.select
                     name="waste_category_id"
-                    @change="fillChemical($event)"
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    :default-value="(string) old('waste_category_id', '')"
+                    @change="fillChemical($event.detail.value)"
                 >
-                    <option value="">{{ __('tps.spills.form.selectCategory') }}</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected((string) old('waste_category_id') === (string) $category->id)>
-                            {{ $category->waste_code }} — {{ $category->name }}
-                        </option>
-                    @endforeach
-                </select>
+                    <x-ui.select.trigger id="spill_waste_category_id">
+                        <x-ui.select.value placeholder="{{ __('tps.spills.form.selectCategory') }}" />
+                    </x-ui.select.trigger>
+                    <x-ui.select.content>
+                        <x-ui.select.item value="">{{ __('tps.spills.form.selectCategory') }}</x-ui.select.item>
+                        @foreach ($categories as $category)
+                            <x-ui.select.item value="{{ $category->id }}">
+                                {{ $category->waste_code }} — {{ $category->name }}
+                            </x-ui.select.item>
+                        @endforeach
+                    </x-ui.select.content>
+                </x-ui.select>
                 @error('waste_category_id')
                     <p class="mt-1 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
                 @enderror
@@ -119,19 +123,23 @@
                     {{ __('tps.spills.form.storageZone') }}
                     <span class="font-normal text-gray-400">({{ __('tps.common.optional') }})</span>
                 </label>
-                <select
-                    id="spill_storage_zone_id"
+                <x-ui.select
                     name="storage_zone_id"
-                    @change="fillLocation($event)"
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    :default-value="(string) old('storage_zone_id', '')"
+                    @change="fillLocation($event.detail.value)"
                 >
-                    <option value="">{{ __('tps.spills.form.selectZone') }}</option>
-                    @foreach ($zones as $zone)
-                        <option value="{{ $zone->id }}" @selected((string) old('storage_zone_id') === (string) $zone->id)>
-                            {{ $zone->code }} — {{ $zone->name }}
-                        </option>
-                    @endforeach
-                </select>
+                    <x-ui.select.trigger id="spill_storage_zone_id">
+                        <x-ui.select.value placeholder="{{ __('tps.spills.form.selectZone') }}" />
+                    </x-ui.select.trigger>
+                    <x-ui.select.content>
+                        <x-ui.select.item value="">{{ __('tps.spills.form.selectZone') }}</x-ui.select.item>
+                        @foreach ($zones as $zone)
+                            <x-ui.select.item value="{{ $zone->id }}">
+                                {{ $zone->code }} — {{ $zone->name }}
+                            </x-ui.select.item>
+                        @endforeach
+                    </x-ui.select.content>
+                </x-ui.select>
                 @error('storage_zone_id')
                     <p class="mt-1 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
                 @enderror
@@ -212,23 +220,26 @@
                 <label for="spill_severity" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                     {{ __('tps.spills.form.severity') }}<span class="text-error-500">*</span>
                 </label>
-                <select
-                    id="spill_severity"
+                <x-ui.select
                     name="severity"
-                    x-model="severity"
-                    required
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    :default-value="(string) $initialSeverity"
+                    @change="severity = $event.detail.value"
                 >
-                    <option value="{{ \App\Models\SpillIncident::SEVERITY_RINGAN }}">
-                        {{ __('tps.spills.severityRinganDesc') }}
-                    </option>
-                    <option value="{{ \App\Models\SpillIncident::SEVERITY_SEDANG }}">
-                        {{ __('tps.spills.severitySedangDesc') }}
-                    </option>
-                    <option value="{{ \App\Models\SpillIncident::SEVERITY_DARURAT_TINGGI }}">
-                        {{ __('tps.spills.severityDaruratTinggiDesc') }}
-                    </option>
-                </select>
+                    <x-ui.select.trigger id="spill_severity">
+                        <x-ui.select.value placeholder="{{ __('tps.spills.form.severity') }}" />
+                    </x-ui.select.trigger>
+                    <x-ui.select.content>
+                        <x-ui.select.item value="{{ \App\Models\SpillIncident::SEVERITY_RINGAN }}">
+                            {{ __('tps.spills.severityRinganDesc') }}
+                        </x-ui.select.item>
+                        <x-ui.select.item value="{{ \App\Models\SpillIncident::SEVERITY_SEDANG }}">
+                            {{ __('tps.spills.severitySedangDesc') }}
+                        </x-ui.select.item>
+                        <x-ui.select.item value="{{ \App\Models\SpillIncident::SEVERITY_DARURAT_TINGGI }}">
+                            {{ __('tps.spills.severityDaruratTinggiDesc') }}
+                        </x-ui.select.item>
+                    </x-ui.select.content>
+                </x-ui.select>
                 @error('severity')
                     <p class="mt-1 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
                 @enderror
@@ -261,18 +272,22 @@
                 <label for="spill_status" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                     {{ __('tps.spills.form.initialStatus') }}
                 </label>
-                <select
-                    id="spill_status"
+                <x-ui.select
                     name="status"
-                    class="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                    :default-value="old('status', \App\Models\SpillIncident::STATUS_DALAM_PENANGANAN)"
                 >
-                    <option value="{{ \App\Models\SpillIncident::STATUS_DALAM_PENANGANAN }}" @selected(old('status', \App\Models\SpillIncident::STATUS_DALAM_PENANGANAN) === \App\Models\SpillIncident::STATUS_DALAM_PENANGANAN)>
-                        {{ __('tps.spills.statusDalamPenanganan') }}
-                    </option>
-                    <option value="{{ \App\Models\SpillIncident::STATUS_DILAPORKAN }}" @selected(old('status') === \App\Models\SpillIncident::STATUS_DILAPORKAN)>
-                        {{ __('tps.spills.statusDilaporkan') }}
-                    </option>
-                </select>
+                    <x-ui.select.trigger id="spill_status">
+                        <x-ui.select.value placeholder="{{ __('tps.spills.form.initialStatus') }}" />
+                    </x-ui.select.trigger>
+                    <x-ui.select.content>
+                        <x-ui.select.item value="{{ \App\Models\SpillIncident::STATUS_DALAM_PENANGANAN }}">
+                            {{ __('tps.spills.statusDalamPenanganan') }}
+                        </x-ui.select.item>
+                        <x-ui.select.item value="{{ \App\Models\SpillIncident::STATUS_DILAPORKAN }}">
+                            {{ __('tps.spills.statusDilaporkan') }}
+                        </x-ui.select.item>
+                    </x-ui.select.content>
+                </x-ui.select>
                 @error('status')
                     <p class="mt-1 text-xs text-error-600 dark:text-error-400">{{ $message }}</p>
                 @enderror

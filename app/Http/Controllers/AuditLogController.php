@@ -84,6 +84,11 @@ class AuditLogController extends Controller
         $auditableType = trim($request->string('auditable_type')->toString());
         $dateFrom = $this->parseDateFilter($request->string('date_from')->toString());
         $dateTo = $this->parseDateFilter($request->string('date_to')->toString());
+        $perPage = in_array($request->integer('per_page'), [15, 25, 50], true) ? $request->integer('per_page') : 15;
+        $sort = $request->string('sort')->toString();
+        $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
+        $allowedSorts = ['created_at', 'action', 'auditable_type', 'ip_address'];
+        $activeSort = in_array($sort, $allowedSorts, true) ? $sort : '';
 
         $operator = $this->likeOperator();
 
@@ -114,9 +119,12 @@ class AuditLogController extends Controller
             ->when($auditableType !== '', fn (Builder $query): Builder => $query->where('auditable_type', $auditableType))
             ->when($dateFrom !== null, fn (Builder $query): Builder => $query->whereDate('created_at', '>=', $dateFrom))
             ->when($dateTo !== null, fn (Builder $query): Builder => $query->whereDate('created_at', '<=', $dateTo))
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->paginate(15)
+            ->when(
+                $activeSort !== '',
+                fn (Builder $query): Builder => $query->orderBy($activeSort, $direction)->orderByDesc('id'),
+                fn (Builder $query): Builder => $query->orderByDesc('created_at')->orderByDesc('id'),
+            )
+            ->paginate($perPage)
             ->withQueryString();
 
         $summary = [
@@ -186,6 +194,9 @@ class AuditLogController extends Controller
                 'auditable_type' => $auditableType,
                 'date_from' => $dateFrom ?? '',
                 'date_to' => $dateTo ?? '',
+                'per_page' => $perPage,
+                'sort' => $activeSort,
+                'direction' => $direction,
             ],
         ]);
     }
