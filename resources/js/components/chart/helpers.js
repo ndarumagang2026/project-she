@@ -14,7 +14,10 @@ export const readConfig = (el) => JSON.parse(el.dataset.config || '{}');
 export function mountChart(el, build) {
     const chart = new ApexCharts(el, build(isDark()));
     chart.render();
-    new MutationObserver(() => chart.updateOptions(build(isDark()))).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    const syncTheme = () => chart.updateOptions(build(isDark()));
+    new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('theme-changed', syncTheme);
 
     return chart;
 }

@@ -68,11 +68,15 @@
                                 placeholder="{{ __('tps.header.searchPlaceholder') }}"
                                 class="text-gray-800 placeholder:text-gray-400 dark:text-white/90 dark:placeholder:text-white/30" />
                             <x-ui.input-group.addon align="inline-end">
-                                <x-ui.badge variant="light" color="gray" size="sm"
-                                    class="cursor-pointer gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-1.75 py-[4.5px] text-xs tracking-[-0.2px] text-gray-500 shadow-none dark:border-gray-800 dark:bg-white/3 dark:text-gray-400">
+                                <button
+                                    type="button"
+                                    @click="$refs.searchInput?.focus()"
+                                    class="inline-flex cursor-pointer items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-1.75 py-[4.5px] text-xs font-medium tracking-[-0.2px] text-gray-500 transition hover:bg-gray-100 dark:border-gray-800 dark:bg-white/3 dark:text-gray-400 dark:hover:bg-white/5"
+                                    aria-label="{{ __('tps.common.search') }}"
+                                >
                                     <span>⌘</span>
                                     <span>K</span>
-                                </x-ui.badge>
+                                </button>
                             </x-ui.input-group.addon>
                         </x-ui.input-group>
                     </x-ui.field>
@@ -83,6 +87,22 @@
         <!-- Right side content -->
         <div :class="isApplicationMenuOpen ? 'flex' : 'hidden'"
             class="w-full flex-wrap items-center justify-between gap-3 px-5 py-4 shadow-theme-md xl:flex xl:flex-nowrap xl:justify-end xl:px-0 xl:shadow-none">
+            <!-- Global Search (mobile & tablet) -->
+            <form method="GET" action="{{ $searchUrl }}" class="w-full xl:hidden">
+                <div class="relative">
+                    <span class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                        <x-svg.search class="size-4" />
+                    </span>
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ request('q') }}"
+                        placeholder="{{ __('tps.header.searchPlaceholder') }}"
+                        class="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 py-2 ps-10 pe-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-600/20 focus:outline-hidden dark:border-gray-800 dark:bg-white/3 dark:text-white/90 dark:placeholder:text-white/30"
+                    />
+                </div>
+            </form>
+
             <div class="flex items-center gap-2.5">
                 <!-- Emergency Spill Report CTA -->
                 <a href="{{ $spillCreateUrl }}"
