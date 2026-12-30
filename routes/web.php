@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ComplianceDocumentController;
 use App\Http\Controllers\DashboardController;
@@ -66,6 +67,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::resource('documents', ComplianceDocumentController::class);
     Route::get('/documents/{document}/download', [ComplianceDocumentController::class, 'download'])
         ->name('documents.download');
+
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])
+        ->name('audit-logs.index');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

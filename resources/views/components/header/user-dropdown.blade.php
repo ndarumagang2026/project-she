@@ -72,7 +72,7 @@
             </x-ui.dropdown-menu.item>
         @endif
 
-        <x-ui.dropdown-menu.item to="{{ url('/audit-logs') }}">
+        <x-ui.dropdown-menu.item to="{{ route('audit-logs.index') }}">
             <x-svg.list class="size-5" />
             {{ __('tps.userDropdown.auditLogs') }}
         </x-ui.dropdown-menu.item>

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class MsdsDocumentController extends Controller
 {
@@ -106,55 +107,63 @@ class MsdsDocumentController extends Controller
             $filePath = $request->file('msds_file')->store('msds', 'private');
         }
 
-        $msd = DB::transaction(function () use ($validated, $filePath, $userId): MsdsDocument {
-            $isFeatured = (bool) ($validated['is_featured'] ?? false);
+        try {
+            $msd = DB::transaction(function () use ($validated, $filePath, $userId): MsdsDocument {
+                $isFeatured = (bool) ($validated['is_featured'] ?? false);
 
-            if ($isFeatured) {
-                MsdsDocument::query()->where('is_featured', true)->update(['is_featured' => false]);
+                if ($isFeatured) {
+                    MsdsDocument::query()->where('is_featured', true)->update(['is_featured' => false]);
+                }
+
+                $created = MsdsDocument::query()->create([
+                    'waste_category_id' => $validated['waste_category_id'] ?? null,
+                    'chemical_name' => $validated['chemical_name'],
+                    'synonyms' => $validated['synonyms'] ?? null,
+                    'chemical_formula' => $validated['chemical_formula'],
+                    'molecular_weight' => $validated['molecular_weight'] ?? null,
+                    'cas_number' => $validated['cas_number'],
+                    'un_number' => $validated['un_number'] ?? null,
+                    'signal_word' => $validated['signal_word'],
+                    'ghs_pictograms' => array_values($validated['ghs_pictograms']),
+                    'hazard_statements' => $validated['hazard_statements'],
+                    'composition' => $validated['composition'],
+                    'physical_properties' => $validated['physical_properties'],
+                    'first_aid_measures' => $validated['first_aid_measures'],
+                    'required_ppe' => $validated['required_ppe'],
+                    'storage_incompatibility' => $validated['storage_incompatibility'],
+                    'neutralizer_agent' => $validated['neutralizer_agent'] ?? null,
+                    'file_path' => $filePath,
+                    'is_featured' => $isFeatured,
+                    'created_by' => $userId,
+                    'updated_by' => $userId,
+                ]);
+
+                $this->auditLogService->record(
+                    action: 'msds_document.created',
+                    auditable: $created,
+                    oldValues: null,
+                    newValues: Arr::only($created->toArray(), [
+                        'waste_category_id',
+                        'chemical_name',
+                        'cas_number',
+                        'un_number',
+                        'signal_word',
+                        'ghs_pictograms',
+                        'is_featured',
+                        'file_path',
+                    ]),
+                    userId: $userId,
+                );
+
+                return $created;
+            });
+        } catch (Throwable $exception) {
+            if ($filePath !== null) {
+                Storage::disk('private')->delete($filePath);
             }
 
-            $created = MsdsDocument::query()->create([
-                'waste_category_id' => $validated['waste_category_id'] ?? null,
-                'chemical_name' => $validated['chemical_name'],
-                'synonyms' => $validated['synonyms'] ?? null,
-                'chemical_formula' => $validated['chemical_formula'],
-                'molecular_weight' => $validated['molecular_weight'] ?? null,
-                'cas_number' => $validated['cas_number'],
-                'un_number' => $validated['un_number'] ?? null,
-                'signal_word' => $validated['signal_word'],
-                'ghs_pictograms' => array_values($validated['ghs_pictograms']),
-                'hazard_statements' => $validated['hazard_statements'],
-                'composition' => $validated['composition'],
-                'physical_properties' => $validated['physical_properties'],
-                'first_aid_measures' => $validated['first_aid_measures'],
-                'required_ppe' => $validated['required_ppe'],
-                'storage_incompatibility' => $validated['storage_incompatibility'],
-                'neutralizer_agent' => $validated['neutralizer_agent'] ?? null,
-                'file_path' => $filePath,
-                'is_featured' => $isFeatured,
-                'created_by' => $userId,
-                'updated_by' => $userId,
-            ]);
-
-            $this->auditLogService->record(
-                action: 'msds_document.created',
-                auditable: $created,
-                oldValues: null,
-                newValues: Arr::only($created->toArray(), [
-                    'waste_category_id',
-                    'chemical_name',
-                    'cas_number',
-                    'un_number',
-                    'signal_word',
-                    'ghs_pictograms',
-                    'is_featured',
-                    'file_path',
-                ]),
-                userId: $userId,
-            );
-
-            return $created;
-        });
+            throw $exception;
+        }
 
         return redirect()
             ->route('msds.show', $msd)
@@ -207,58 +216,68 @@ class MsdsDocumentController extends Controller
 
         $nextFilePath = $oldFilePath;
         $shouldDeleteOldFile = false;
+        $uploadedNewFilePath = null;
 
         if ($request->hasFile('msds_file')) {
-            $nextFilePath = $request->file('msds_file')->store('msds', 'private');
+            $uploadedNewFilePath = $request->file('msds_file')->store('msds', 'private');
+            $nextFilePath = $uploadedNewFilePath;
             $shouldDeleteOldFile = $oldFilePath !== null;
         } elseif ($request->boolean('remove_file') && $oldFilePath !== null) {
             $nextFilePath = null;
             $shouldDeleteOldFile = true;
         }
 
-        DB::transaction(function () use ($msd, $validated, $nextFilePath, $userId, $tracked, $oldSnapshot): void {
-            $isFeatured = (bool) ($validated['is_featured'] ?? false);
+        try {
+            DB::transaction(function () use ($msd, $validated, $nextFilePath, $userId, $tracked, $oldSnapshot): void {
+                $isFeatured = (bool) ($validated['is_featured'] ?? false);
 
-            if ($isFeatured) {
-                MsdsDocument::query()
-                    ->whereKeyNot($msd->id)
-                    ->where('is_featured', true)
-                    ->update(['is_featured' => false]);
+                if ($isFeatured) {
+                    MsdsDocument::query()
+                        ->whereKeyNot($msd->id)
+                        ->where('is_featured', true)
+                        ->update(['is_featured' => false]);
+                }
+
+                $msd->update([
+                    'waste_category_id' => $validated['waste_category_id'] ?? null,
+                    'chemical_name' => $validated['chemical_name'],
+                    'synonyms' => $validated['synonyms'] ?? null,
+                    'chemical_formula' => $validated['chemical_formula'],
+                    'molecular_weight' => $validated['molecular_weight'] ?? null,
+                    'cas_number' => $validated['cas_number'],
+                    'un_number' => $validated['un_number'] ?? null,
+                    'signal_word' => $validated['signal_word'],
+                    'ghs_pictograms' => array_values($validated['ghs_pictograms']),
+                    'hazard_statements' => $validated['hazard_statements'],
+                    'composition' => $validated['composition'],
+                    'physical_properties' => $validated['physical_properties'],
+                    'first_aid_measures' => $validated['first_aid_measures'],
+                    'required_ppe' => $validated['required_ppe'],
+                    'storage_incompatibility' => $validated['storage_incompatibility'],
+                    'neutralizer_agent' => $validated['neutralizer_agent'] ?? null,
+                    'file_path' => $nextFilePath,
+                    'is_featured' => $isFeatured,
+                    'updated_by' => $userId,
+                ]);
+
+                $fresh = $msd->fresh();
+                $newSnapshot = Arr::only($fresh->toArray(), $tracked);
+
+                $this->auditLogService->record(
+                    action: 'msds_document.updated',
+                    auditable: $fresh,
+                    oldValues: $oldSnapshot,
+                    newValues: $newSnapshot,
+                    userId: $userId,
+                );
+            });
+        } catch (Throwable $exception) {
+            if ($uploadedNewFilePath !== null) {
+                Storage::disk('private')->delete($uploadedNewFilePath);
             }
 
-            $msd->update([
-                'waste_category_id' => $validated['waste_category_id'] ?? null,
-                'chemical_name' => $validated['chemical_name'],
-                'synonyms' => $validated['synonyms'] ?? null,
-                'chemical_formula' => $validated['chemical_formula'],
-                'molecular_weight' => $validated['molecular_weight'] ?? null,
-                'cas_number' => $validated['cas_number'],
-                'un_number' => $validated['un_number'] ?? null,
-                'signal_word' => $validated['signal_word'],
-                'ghs_pictograms' => array_values($validated['ghs_pictograms']),
-                'hazard_statements' => $validated['hazard_statements'],
-                'composition' => $validated['composition'],
-                'physical_properties' => $validated['physical_properties'],
-                'first_aid_measures' => $validated['first_aid_measures'],
-                'required_ppe' => $validated['required_ppe'],
-                'storage_incompatibility' => $validated['storage_incompatibility'],
-                'neutralizer_agent' => $validated['neutralizer_agent'] ?? null,
-                'file_path' => $nextFilePath,
-                'is_featured' => $isFeatured,
-                'updated_by' => $userId,
-            ]);
-
-            $fresh = $msd->fresh();
-            $newSnapshot = Arr::only($fresh->toArray(), $tracked);
-
-            $this->auditLogService->record(
-                action: 'msds_document.updated',
-                auditable: $fresh,
-                oldValues: $oldSnapshot,
-                newValues: $newSnapshot,
-                userId: $userId,
-            );
-        });
+            throw $exception;
+        }
 
         if ($shouldDeleteOldFile && $oldFilePath !== null) {
             Storage::disk('private')->delete($oldFilePath);
