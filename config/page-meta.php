@@ -1,72 +1,48 @@
 <?php
 
 return [
-    '/alerts' => [
-        'title' => 'Laravel Alerts | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Alerts page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
+    '/' => [
+        'title' => 'Ringkasan Gudang | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Dashboard pemantauan stok limbah B3, okupansi kapasitas TPS, masa simpan, dan kepatuhan izin PT Sanoh Indonesia.',
     ],
-    '/avatars' => [
-        'title' => 'Laravel Avatars | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Avatars page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
+    '/login' => [
+        'title' => 'Masuk Sistem | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Halaman autentikasi Sistem Informasi Manajemen Gudang TPS Limbah B3 & K3 PT Sanoh Indonesia (SHE-HRGA).',
     ],
-    '/badge' => [
-        'title' => 'Laravel Badge | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Badge page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
+    '/search' => [
+        'title' => 'Pencarian Global | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Hasil pencarian lintas modul stok limbah B3, dokumen MSDS, insiden tumpahan, dan arsip perizinan/ISO.',
     ],
-    '/bar-chart' => [
-        'title' => 'Laravel Bar Chart | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Bar Chart page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
+    '/inventories' => [
+        'title' => 'Stok & Inventaris B3 | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Logbook neraca limbah B3 masuk dan keluar, segregasi zona penyimpanan, serta pemantauan batas simpan maksimal.',
     ],
-    '/basic-tables' => [
-        'title' => 'Laravel Basic Data Table | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Basic Data Table page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
+    '/msds' => [
+        'title' => 'Informasi MSDS (LDKB) | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Lembar Data Keselamatan Bahan (MSDS/LDKB), piktogram GHS, tindakan P3K, dan APD wajib PT Sanoh Indonesia.',
     ],
-    '/blank' => [
-        'title' => 'Blank Page | TailAdmin - Laravel Admin Dashboard Template',
-        'description' => 'This is Laravel Blank Page TailAdmin Dashboard Template',
+    '/spills' => [
+        'title' => 'Pelaporan Tumpahan B3 | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Formulir pelaporan darurat dan pelacakan status penanganan insiden tumpahan bahan/limbah B3.',
     ],
-    '/buttons' => [
-        'title' => 'Laravel Buttons | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Buttons page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
+    '/emergency' => [
+        'title' => 'SOP & Kontak Darurat | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Direktori nomor telepon tanggap darurat 24 jam dan 6 langkah SOP penanganan tumpahan limbah B3.',
     ],
-    '/calendar' => [
-        'title' => 'Laravel Calender | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Calender page for TailAdmin Tailwind CSS Admin Dashboard Template',
+    '/documents' => [
+        'title' => 'Perizinan & Sertifikasi ISO | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Arsip dokumen perizinan TPS Limbah B3 (Rintek, Persetujuan Lingkungan, Festronik) dan sertifikasi ISO 14001/45001.',
     ],
-    '/ecommerce' => [
-        'title' => 'Laravel E-commerce Dashboard | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Home for TailAdmin Dashboard Template',
+    '/admin/users' => [
+        'title' => 'Manajemen Pengguna | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Pengelolaan akun pengguna, hak akses peran (RBAC), dan status aktif sistem TPS Limbah B3.',
     ],
-    '/error-404' => [
-        'title' => 'Laravel Error 404 Page | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Error 404 page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
-    ],
-    '/form-elements' => [
-        'title' => 'Laravel Form Elements | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Form Elements page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
-    ],
-    '/images' => [
-        'title' => 'Laravel Images | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Images page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
-    ],
-    '/line-chart' => [
-        'title' => 'Laravel Line Chart | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Line Chart page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
+    '/audit-logs' => [
+        'title' => 'Audit Log Sistem | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Jejak audit aktivitas operasional gudang TPS Limbah B3 untuk kepatuhan ISO 14001 dan ISO 45001.',
     ],
     '/profile' => [
-        'title' => 'Profile | TailAdmin - Laravel Admin Dashboard Template',
-        'description' => 'Manage your personal information, security settings, and preference on the TailAdmin Profile page.',
-    ],
-    '/signin' => [
-        'title' => 'Laravel SignIn Page | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Signin Page TailAdmin Dashboard Template',
-    ],
-    '/signup' => [
-        'title' => 'Laravel SignUp Page | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel SignUp Page TailAdmin Dashboard Template',
-    ],
-    '/videos' => [
-        'title' => 'Laravel Videos | TailAdmin - Laravel Dashboard Template',
-        'description' => 'This is Laravel Videos page for TailAdmin - Laravel Tailwind CSS Admin Dashboard Template',
+        'title' => 'Profil Pengguna | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Pengaturan informasi akun dan ubah kata sandi pengguna sistem TPS Limbah B3 PT Sanoh Indonesia.',
     ],
 ];
