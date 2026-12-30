@@ -37,6 +37,10 @@ return [
         'title' => 'Manajemen Pengguna | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
         'description' => 'Pengelolaan akun pengguna, hak akses peran (RBAC), dan status aktif sistem TPS Limbah B3.',
     ],
+    '/admin/users/create' => [
+        'title' => 'Tambah Pengguna Baru | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Formulir pendaftaran akun pengguna baru dan penetapan peran RBAC sistem TPS Limbah B3.',
+    ],
     '/audit-logs' => [
         'title' => 'Audit Log Sistem | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
         'description' => 'Jejak audit aktivitas operasional gudang TPS Limbah B3 untuk kepatuhan ISO 14001 dan ISO 45001.',

@@ -1,7 +1,7 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/ecommerce');
+test('the login page returns a successful response', function () {
+    $response = $this->get('/login');
 
     $response->assertStatus(200);
 });
