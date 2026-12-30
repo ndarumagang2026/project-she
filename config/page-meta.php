@@ -33,6 +33,10 @@ return [
         'title' => 'Pelaporan Tumpahan B3 | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
         'description' => 'Formulir pelaporan darurat dan pelacakan status penanganan insiden tumpahan bahan/limbah B3.',
     ],
+    '/spills/create' => [
+        'title' => 'Lapor Tumpahan Darurat | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Formulir pelaporan cepat insiden tumpahan bahan kimia dan limbah B3 PT Sanoh Indonesia.',
+    ],
     '/emergency' => [
         'title' => 'SOP & Kontak Darurat | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
         'description' => 'Direktori nomor telepon tanggap darurat 24 jam dan 6 langkah SOP penanganan tumpahan limbah B3.',
@@ -40,6 +44,10 @@ return [
     '/documents' => [
         'title' => 'Perizinan & Sertifikasi ISO | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
         'description' => 'Arsip dokumen perizinan TPS Limbah B3 (Rintek, Persetujuan Lingkungan, Festronik) dan sertifikasi ISO 14001/45001.',
+    ],
+    '/documents/create' => [
+        'title' => 'Tambah Dokumen Izin / ISO | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
+        'description' => 'Formulir pendaftaran dokumen perizinan lingkungan TPS Limbah B3 atau sertifikasi ISO 14001/45001.',
     ],
     '/admin/users' => [
         'title' => 'Manajemen Pengguna | TPS Limbah B3 & K3 — PT Sanoh Indonesia',
